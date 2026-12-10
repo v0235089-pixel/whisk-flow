@@ -1,0 +1,8 @@
+{
+  "name": "WHISK FLOW",
+  "description": "WHISK FLOW — Private, offline-first AI voice typing desktop application with local Whisper.cpp architecture, live waveform, and English, Hindi, and Hinglish support.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": []
+}

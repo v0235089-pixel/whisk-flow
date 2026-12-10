@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEF2FF" />
+      <stop offset="50%" stop-color="#F6F7FB" />
+      <stop offset="100%" stop-color="#EDE9FE" />
+    </linearGradient>
+    <radialGradient id="blueGlow" cx="30%" cy="25%" r="60%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="violetGlow" cx="75%" cy="75%" r="60%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="glassCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.52" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="55%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#1E1B4B" flood-opacity="0.18" />
+    </filter>
+  </defs>
+
+  <!-- Rounded Squircle Background -->
+  <rect x="48" y="48" width="928" height="928" rx="224" fill="url(#bgGrad)" />
+  <rect x="48" y="48" width="928" height="928" rx="224" fill="url(#blueGlow)" />
+  <rect x="48" y="48" width="928" height="928" rx="224" fill="url(#violetGlow)" />
+  <rect x="52" y="52" width="920" height="920" rx="220" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="8" />
+
+  <!-- Frosted Glass Inner Orb -->
+  <circle cx="512" cy="512" r="320" fill="url(#glassCard)" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="6" filter="url(#softShadow)" />
+
+  <!-- Subtle Acoustic Ring -->
+  <circle cx="512" cy="512" r="248" fill="none" stroke="url(#accentGrad)" stroke-opacity="0.22" stroke-width="6" />
+
+  <!-- Acoustic Waveform Bars Flanking Microphone -->
+  <rect x="276" y="468" width="24" height="88" rx="12" fill="url(#accentGrad)" fill-opacity="0.7" />
+  <rect x="322" y="416" width="24" height="192" rx="12" fill="url(#accentGrad)" fill-opacity="0.85" />
+  <rect x="678" y="416" width="24" height="192" rx="12" fill="url(#accentGrad)" fill-opacity="0.85" />
+  <rect x="724" y="468" width="24" height="88" rx="12" fill="url(#accentGrad)" fill-opacity="0.7" />
+
+  <!-- Central Microphone Capsule -->
+  <rect x="438" y="308" width="148" height="252" rx="74" fill="url(#accentGrad)" />
+  <!-- Specular Glass Highlight on Capsule -->
+  <rect x="462" y="332" width="32" height="128" rx="16" fill="#FFFFFF" fill-opacity="0.32" />
+
+  <!-- Microphone Cradle & Stand -->
+  <path
+    d="M376 508 C376 602 436 664 512 664 C588 664 648 602 648 508"
+    fill="none"
+    stroke="#1E293B"
+    stroke-width="32"
+    stroke-linecap="round"
+  />
+  <line x1="512" y1="664" x2="512" y2="736" stroke="#1E293B" stroke-width="32" stroke-linecap="round" />
+  <line x1="432" y1="736" x2="592" y2="736" stroke="#1E293B" stroke-width="32" stroke-linecap="round" />
+</svg>

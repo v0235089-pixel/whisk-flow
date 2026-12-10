@@ -1,0 +1,113 @@
+name: Build & Publish WHISK FLOW Windows Installer
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows-nsis:
+    permissions:
+      contents: write
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust stable (x86_64-pc-windows-msvc)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Resolve release version and tag
+        id: meta
+        shell: pwsh
+        run: |
+          $pkg = Get-Content -Raw package.json | ConvertFrom-Json
+          $version = $pkg.version
+          if ("${{ github.ref }}" -like "refs/tags/v*") {
+            $tag = "${{ github.ref_name }}"
+          } else {
+            $tag = "v$version"
+          }
+          echo "version=$version" >> $env:GITHUB_OUTPUT
+          echo "tag_name=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Build Tauri 2 Windows x64 NSIS Installer
+        run: npx tauri build --target x86_64-pc-windows-msvc --bundles nsis
+
+      - name: Package WhiskFlow-Setup.exe release asset
+        shell: pwsh
+        run: |
+          $bundleDir = "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis"
+          $nsisExe = Get-ChildItem -Path "$bundleDir/*.exe" | Select-Object -First 1
+          if (-not $nsisExe) {
+            Write-Error "NSIS installer .exe was not generated in $bundleDir"
+            exit 1
+          }
+
+          New-Item -ItemType Directory -Path "release-assets" -Force | Out-Null
+          $targetExe = "release-assets/WhiskFlow-Setup.exe"
+          Copy-Item $nsisExe.FullName $targetExe -Force
+
+          # Verify Windows PE ("MZ") header
+          $bytes = [System.IO.File]::ReadAllBytes($targetExe)
+          if ($bytes.Length -lt 1024 -or $bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) {
+            Write-Error "Generated installer is not a valid Windows PE executable."
+            exit 1
+          }
+
+          $hash = (Get-FileHash -Path $targetExe -Algorithm SHA256).Hash.ToLower()
+          "$hash  WhiskFlow-Setup.exe" | Out-File -FilePath "release-assets/WhiskFlow-Setup.exe.sha256" -Encoding ascii
+          Write-Host "Prepared WhiskFlow-Setup.exe ($($bytes.Length) bytes, sha256: $hash)"
+
+      - name: Upload WhiskFlow-Setup.exe Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WhiskFlow-Setup-win-x64
+          path: |
+            release-assets/WhiskFlow-Setup.exe
+            release-assets/WhiskFlow-Setup.exe.sha256
+
+      - name: Publish WhiskFlow-Setup.exe to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.meta.outputs.tag_name }}
+          name: WHISK FLOW ${{ steps.meta.outputs.tag_name }}
+          body: |
+            ## WHISK FLOW ${{ steps.meta.outputs.tag_name }} for Windows (x64)
+
+            - **Installer**: `WhiskFlow-Setup.exe` (Windows 10 / 11 64-bit NSIS Setup)
+            - **Shortcuts**: Automatically adds **Whisk Flow** to the Desktop and Windows Start Menu
+            - **Privacy**: 100% offline speech recognition and text enhancement after local model download
+          draft: false
+          prerelease: false
+          make_latest: true
+          files: |
+            release-assets/WhiskFlow-Setup.exe
+            release-assets/WhiskFlow-Setup.exe.sha256
